@@ -107,3 +107,13 @@ All colors MUST be HSL.
     @apply bg-background text-foreground;
   }
 }
+
+@layer utilities {
+  .bg-gradient-bg {
+    background: var(--gradient-bg);
+  }
+
+  .bg-gradient-primary {
+    background: var(--gradient-primary);
+  }
+}
