@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
@@ -32,6 +32,8 @@ export const Scene3D = ({
 }: Scene3DProps) => {
   const groupRef = useRef<THREE.Group>(null);
   const { scene } = useGLTF("/models/Arious_3DLogo.glb");
+  // Clone the GLTF scene to avoid cross-route/cache mutations
+  const clonedScene = useMemo(() => scene.clone(), [scene]);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [isHovering, setIsHovering] = useState(false);
   const { size } = useThree();
@@ -72,16 +74,16 @@ export const Scene3D = ({
 
   // Notify parent when scene is ready
   useEffect(() => {
-    if (scene && onSceneReady) {
-      onSceneReady(scene);
+    if (clonedScene && onSceneReady) {
+      onSceneReady(clonedScene);
     }
-  }, [scene, onSceneReady]);
+  }, [clonedScene, onSceneReady]);
 
   // Add image texture to one face of the model
   useEffect(() => {
-    if (scene && groupRef.current) {
+    if (clonedScene && groupRef.current) {
       // Find the main mesh (first mesh in the scene)
-      const mesh = scene.children.find((child) => child instanceof THREE.Mesh) || scene.children[0];
+      const mesh = clonedScene.children.find((child) => child instanceof THREE.Mesh) || clonedScene.children[0];
 
       if (mesh) {
         // Calculate bounding box
@@ -113,7 +115,7 @@ export const Scene3D = ({
         mesh.add(face);
       }
     }
-  }, [scene]);
+  }, [clonedScene]);
 
   const handlePointerMove = (event: any) => {
     if (isHovering) {
@@ -199,7 +201,7 @@ export const Scene3D = ({
       }}
       onPointerMove={handlePointerMove}
     >
-      <primitive object={scene} />
+      <primitive object={clonedScene} />
       
       {/* CT Machine as child - moves with main model */}
       <CTMachineModel
